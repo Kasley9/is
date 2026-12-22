@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ปลูกผัก - ฟาร์มและร้านอาหารคณิตศาสตร์</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           1. การตั้งค่าพื้นฐานและตัวแปรสี (Theme: Brown & Sky)
+           ========================================= */
+        :root {
+            min-height: 100vh;
+    background-image: url('Chick.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Prompt', sans-serif;
+    padding: 24px;
+    flex-direction: column;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Prompt', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 65%, #81c784 65%, #388e3c 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .cloud {
+            position: fixed;
+            font-size: 4rem;
+            opacity: 0.8;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatCloud linear infinite;
+        }
+        @keyframes floatCloud {
+            0% { transform: translateX(-150px); }
+            100% { transform: translateX(110vw); }
+        }
+
+        /* =========================================
+           2. หน้าจอสร้างโปรไฟล์ (Start Screen)
+           ========================================= */
+        #profile-screen {
+            position: fixed;
+            inset: 0;
+            background: rgba(62, 39, 35, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .wood-panel {
+            background: linear-gradient(145deg, var(--wood-medium), var(--wood-dark));
+            border: 6px solid #3e2723;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5), inset 0 2px 5px rgba(255,255,255,0.2);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        .wood-panel h1 {
+            font-size: 2.2rem;
+            color: var(--gold);
+            text-shadow: 2px 2px 0 #26140f;
+            margin-bottom: 10px;
+        }
+
+        .logged-in-badge {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--gold);
+            color: #ffecb3;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .avatar-box {
+            width: 100px;
+            height: 100px;
+            margin: 12px auto;
+            background: var(--wood-cream);
+            border: 5px solid var(--gold);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .avatar-box:hover {
+            transform: scale(1.08) rotate(5deg);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 3px solid var(--wood-light);
+            background: var(--wood-cream);
+            color: var(--wood-dark);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 10px 0 15px;
+            text-align: center;
+            outline: none;
+        }
+
+        .btn {
+            background: linear-gradient(180deg, #ffca28 0%, #ff8f00 100%);
+            color: #3e2723;
+            border: 3px solid #e65100;
+            padding: 10px 20px;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #bf360c;
+            transition: all 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #bf360c;
+        }
+
+        .btn-brown {
+            background: linear-gradient(180deg, #8d6e63 0%, #5d4037 100%);
+            color: #fff;
+            border-color: #3e2723;
+            box-shadow: 0 4px 0 #26140f;
+        }
+        .btn-brown:active { box-shadow: 0 0 0 #26140f; }
+
+        .btn-green {
+            background: linear-gradient(180deg, #66bb6a 0%, #2e7d32 100%);
+            color: #fff;
+            border-color: #1b5e20;
+            box-shadow: 0 4px 0 #1b5e20;
+        }
+
+        .btn-red {
+            background: linear-gradient(180deg, #ef5350 0%, #c62828 100%);
+            color: #fff;
+            border-color: #8e0000;
+            box-shadow: 0 4px 0 #8e0000;
+        }
+
+        /* =========================================
+           3. แถบข้อมูลด้านบน (Top HUD)
+           ========================================= */
+        #game-container {
+            width: 100%;
+            max-width: 900px;
+            padding: 12px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        header.hud-top {
+            background: linear-gradient(90deg, var(--wood-dark), var(--wood-medium), var(--wood-dark));
+            border: 4px solid #3e2723;
+            border-radius: 18px;
+            padding: 10px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.35);
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hud-avatar {
+            font-size: 2.4rem;
+            background: var(--wood-cream);
+            border-radius: 50%;
+            width: 54px;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--gold);
+        }
+
+        .stats-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stat-badge {
+            background: rgba(0, 0, 0, 0.35);
+            border: 2px solid var(--wood-light);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-bar {
+            background: var(--wood-cream);
+            color: var(--wood-dark);
+            border: 4px solid var(--wood-medium);
+            border-radius: 14px;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .weather-tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        .weather-normal { background: #5c6bc0; }
+        .weather-rain { background: #0288d1; animation: pulse 1.5s infinite; }
+        .weather-sun { background: #e65100; animation: shake 0.5s infinite; }
+
+        /* =========================================
+           4. พื้นที่เล่นเกมหลัก (4x4 Farm Grid)
+           ========================================= */
+        .main-play-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .seed-selector {
+            background: rgba(62, 39, 35, 0.9);
+            border: 3px solid var(--wood-light);
+            border-radius: 16px;
+            padding: 8px 14px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            max-width: 100%;
+        }
+
+        .seed-item {
+            background: var(--wood-medium);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 6px 12px;
+            cursor: pointer;
+            text-align: center;
+            min-width: 75px;
+            transition: all 0.2s;
+        }
+
+        .seed-item.active {
+            border-color: var(--gold);
+            background: #4e342e;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+        }
+
+        .farm-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: #3e2723;
+            padding: 14px;
+            border-radius: 22px;
+            border: 6px solid #26140f;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.45);
+            width: 100%;
+            max-width: 520px;
+            aspect-ratio: 1 / 1;
+        }
+
+        .plot-cell {
+            background: radial-gradient(circle, #6d4c41 0%, #4e342e 100%);
+            border: 3px solid #3e2723;
+            border-radius: 14px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.2s;
+            overflow: hidden;
+        }
+
+        .plot-cell:hover {
+            transform: scale(1.03);
+            border-color: var(--gold);
+        }
+
+        .plot-cell.thirsty {
+            background: radial-gradient(circle, #a1887f 0%, #795548 100%);
+            border-color: #ff9800;
+        }
+
+        .plot-cell.has-dog {
+            border-color: #e53935;
+            animation: shake 0.4s infinite;
+        }
+
+        .plot-cell.has-wrong-order {
+            border-color: #ab47bc;
+            background: radial-gradient(circle, #7b1fa2 0%, #4a148c 100%);
+        }
+
+        .crop-emoji {
+            font-size: 2.4rem;
+            z-index: 2;
+            transition: transform 0.3s;
+        }
+
+        .crop-ready {
+            animation: bounceCrop 0.8s infinite alternate;
+        }
+
+        .plot-timer {
+            font-size: 0.72rem;
+            background: rgba(0,0,0,0.65);
+            padding: 2px 6px;
+            border-radius: 8px;
+            margin-top: 4px;
+            z-index: 2;
+        }
+
+        .dog-overlay {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 1.5rem;
+            z-index: 5;
+            animation: dogJump 0.5s infinite alternate;
+        }
+
+        .poop-overlay {
+            position: absolute;
+            bottom: 2px;
+            left: 4px;
+            font-size: 1.3rem;
+            z-index: 4;
+        }
+
+        .obstacle-badge {
+            position: absolute;
+            inset: 0;
+            background: rgba(183, 28, 28, 0.75);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 4px;
+            z-index: 6;
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        /* =========================================
+           5. ป๊อปอัป (Modals)
+           ========================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            z-index: 500;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--wood-cream);
+            color: var(--wood-dark);
+            border: 6px solid var(--wood-dark);
+            border-radius: 22px;
+            padding: 24px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+            animation: popIn 0.25s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--wood-light);
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        .shop-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .shop-card {
+            background: #fff;
+            border: 2px solid var(--wood-light);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .math-question-box {
+            background: var(--wood-dark);
+            color: var(--gold);
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin: 15px 0;
+            border: 4px solid var(--wood-light);
+        }
+
+        .choices-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            background: #fff;
+            border: 3px solid var(--wood-medium);
+            color: var(--wood-dark);
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .choice-btn:hover {
+            background: var(--gold);
+            transform: scale(1.03);
+        }
+
+        #center-announcement {
+            position: fixed;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(62, 39, 35, 0.95);
+            border: 4px solid var(--gold);
+            color: #fff;
+            padding: 16px 28px;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            text-align: center;
+            z-index: 900;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        #center-announcement.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .sun-glare-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, rgba(255, 152, 0, 0.15) 0%, rgba(230, 81, 0, 0.35) 100%);
+            pointer-events: none;
+            z-index: 40;
+            display: none;
+        }
+
+        @keyframes bounceCrop {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(-6px) scale(1.1); }
+        }
+        @keyframes dogJump {
+            from { transform: translateY(0) rotate(-10deg); }
+            to { transform: translateY(-5px) rotate(10deg); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.85); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 500px) {
+            .crop-emoji { font-size: 1.9rem; }
+            .farm-grid { gap: 6px; padding: 10px; }
+            header.hud-top { padding: 8px 12px; }
+            .stat-badge { padding: 4px 8px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cloud" style="top: 8%; animation-duration: 38s;">☁️</div>
+    <div class="cloud" style="top: 22%; animation-duration: 52s; animation-delay: -15s;">☁️</div>
+    <div class="cloud" style="top: 14%; animation-duration: 45s; animation-delay: -28s;">🌤️</div>
+
+    <div id="sun-overlay" class="sun-glare-overlay"></div>
+    <div id="center-announcement">📢 แจ้งเตือนระบบ!</div>
+
+    <!-- =========================================
+         1. หน้าจอสร้างโปรไฟล์ (Start Screen)
+         ========================================= -->
+    <div id="profile-screen">
+        <div class="wood-panel">
+            <h1>🌱 ปลูกผัก 🍽️</h1>
+            <div class="logged-in-badge" id="login-status-badge">👤 กำลังตรวจสอบบัญชีผู้ใช้...</div>
+            
+            <div class="avatar-box" id="preview-avatar">👨‍🍳</div>
+            <button class="btn btn-brown" onclick="randomizeAvatar()">🎲 สุ่มรูปประจำตัว</button>
+
+            <div style="margin-top: 15px; text-align: left;">
+                <label style="font-size: 0.9rem; color: #ffca28;">🏡 ตั้งชื่อฟาร์ม / ร้านอาหารของคุณ:</label>
+                <input type="text" id="farm-name-input" placeholder="เช่น ครัวคุณยาย, สวนสุขใจ..." maxlength="22" value="สวนผักอิ่มสุข">
+            </div>
+
+            <button class="btn" style="width: 100%; font-size: 1.2rem; padding: 14px; margin-top: 5px;" onclick="startGame()">
+                🚜 เปิดร้านและเริ่มทำฟาร์ม!
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================
+         2. หน้าจอหลักของเกม (Main SPA View)
+         ========================================= -->
+    <div id="game-container" style="display: none;">
+        <header class="hud-top">
+            <div class="player-info">
+                <div class="hud-avatar" id="hud-avatar">👨‍🍳</div>
+                <div>
+                    <!-- แสดงชื่อผู้เล่นที่ล็อกอิน + ชื่อฟาร์ม -->
+                    <div style="font-size: 0.85rem; color: #a5d6a7; font-weight: 600;">👤 ผู้เล่น: <span id="hud-player-username">ผู้เยี่ยมชม</span></div>
+                    <div style="font-weight: 700; font-size: 1.1rem; color: var(--gold);" id="hud-name">สวนผักอิ่มสุข</div>
+                    <div style="font-size: 0.82rem; color: #d7ccc8;">⭐ เลเวล <span id="hud-level">1</span> (<span id="hud-xp">0</span>/100 XP)</div>
+                </div>
+            </div>
+
+            <div class="stats-group">
+                <div class="stat-badge" title="คะแนน / เหรียญทอง">🪙 คะแนน: <span id="hud-coins">100</span></div>
+                <div class="stat-badge" title="วัตถุดิบอาหารในคลัง">🥗 อาหาร: <span id="hud-food">5</span></div>
+                <div class="stat-badge" title="บัพเร่งความเร็วโตไว">⚡ บัพไว: <span id="hud-buff">0</span> วิ</div>
+            </div>
+        </header>
+
+        <div class="status-bar">
+            <div id="current-status-text">🌱 คลิกที่ช่องดินเพื่อปลูกผักผลไม้ (ใช้เวลา 2 นาที)</div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span id="weather-badge" class="weather-tag weather-normal">⛅ อากาศปกติ (1x)</span>
+                <span style="font-size: 0.85rem; color: #5d4037;">⏱️ <span id="event-countdown">60</span>วิ</span>
+            </div>
+        </div>
+
+        <main class="main-play-area">
+            <div class="seed-selector" id="seed-selector"></div>
+            <div class="farm-grid" id="farm-grid"></div>
+
+            <div class="action-bar">
+                <button class="btn btn-green" onclick="triggerMainActionQuiz('eat')">
+                    🍽️ กินอาหาร (+แต้ม/เวลา)
+                </button>
+                <button class="btn" onclick="triggerMainActionQuiz('buff')">
+                    ⚡ กดใช้บัพโตไว (ตอบโจทย์)
+                </button>
+                <button class="btn btn-brown" onclick="openShopModal()">
+                    🏪 ร้านค้า & เสี่ยงโชค
+                </button>
+                <button class="btn btn-brown" onclick="goBackHome()" title="กลับหน้าหลัก">
+                    🏠 หน้าหลัก
+                </button>
+                <button class="btn btn-red" style="padding: 10px 14px;" onclick="confirmResetModal()" title="เริ่มเกมใหม่">
+                    🔄
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ป๊อปอัปร้านค้า -->
+    <div id="shop-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>🏪 ร้านค้าเกษตร & ครัวซิ่ง</h2>
+                <button class="btn btn-red" style="padding: 4px 12px;" onclick="closeModal('shop-modal')">✖</button>
+            </div>
+            <p style="margin-bottom: 12px; font-weight: 600;">คะแนน/ยอดเงินของคุณ: 🪙 <span id="shop-coins">0</span></p>
+            <div class="shop-grid" id="shop-items-container"></div>
+        </div>
+    </div>
+
+    <!-- ป๊อปอัปโจทย์คณิตศาสตร์ -->
+    <div id="quiz-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="quiz-title">🧮 ภารกิจคณิตศาสตร์!</h3>
+                <span id="quiz-difficulty-badge" style="background: #ff8f00; color: #ffffff00; padding: 3px 10px; border-radius: 10px; font-size: 0.85rem;">ระดับง่าย</span>
+            </div>
+            <p id="quiz-desc" style="font-size: 0.95rem; color: #5d4037;">ตอบให้ถูกต้องเพื่อรับรางวัล!</p>
+            <div class="math-question-box" id="quiz-question">12 + 15 = ?</div>
+            <div class="choices-grid" id="quiz-choices"></div>
+        </div>
+    </div>
+
+    <!-- ป๊อปอัปยืนยันรีเซ็ตข้อมูล -->
+    <div id="reset-modal" class="modal-backdrop">
+        <div class="modal-card" style="text-align: center;">
+            <h3 style="margin-bottom: 10px;">⚠️ รีเซ็ตข้อมูลฟาร์มของผู้เล่นนี้?</h3>
+            <p style="margin-bottom: 20px;">คะแนน เลเวล และผักที่ปลูกไว้ของบัญชีนี้จะถูกลบและกลับไปหน้าสร้างโปรไฟล์</p>
+            <div style="display: flex; justify-content: center; gap: 12px;">
+                <button class="btn btn-red" onclick="hardResetGame()">ยืนยันลบข้อมูล</button>
+                <button class="btn btn-brown" onclick="closeModal('reset-modal')">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+    <button class="btn btn-red" onclick="exitGameToHome()">
+    🚪 ออกจากเกม (กลับหน้าหลัก)
+    </button>
+
+    <script>
+        /* =====================================================================
+           ส่วนที่ 1: เชื่อมต่อบัญชีผู้เล่นจากหน้าล็อกอิน (Trigverse Auth Integration)
+           ===================================================================== */
+        const AVATARS = ['👨‍🍳', '👩‍🌾', '🐮', '🐷', '🐔', '🐶', '🦊', '🐼', '🤖', '👽'];
+        
+        const CROPS_DATA = {
+            tomato:  { id: 'tomato',  name: 'มะเขือเทศ', emoji: '🍅', seedCost: 10, sellPrice: 28, xp: 15, growTimeMs: 120000 },
+            apple:   { id: 'apple',   name: 'แอปเปิ้ล',   emoji: '🍎', seedCost: 20, sellPrice: 55, xp: 25, growTimeMs: 120000 },
+            banana:  { id: 'banana',  name: 'กล้วยหอม',  emoji: '🍌', seedCost: 30, sellPrice: 80, xp: 35, growTimeMs: 120000 },
+            grape:   { id: 'grape',   name: 'องุ่นม่วง',  emoji: '🍇', seedCost: 45, sellPrice: 120, xp: 50, growTimeMs: 120000 },
+            mango:   { id: 'mango',   name: 'มะม่วงสุก', emoji: '🥭', seedCost: 60, sellPrice: 165, xp: 70, growTimeMs: 120000 },
+            melon:   { id: 'melon',   name: 'เมลอน',     emoji: '🍈', seedCost: 85, sellPrice: 230, xp: 95, growTimeMs: 120000 }
+        };
+
+        // ข้อมูลผู้เล่นที่ล็อกอินเข้ามา
+        let loggedInUser = {
+            accountId: 'guest',
+            displayName: 'ผู้เยี่ยมชม'
+        };
+
+        // ดึงข้อมูลผู้ใช้ที่ล็อกอินจาก localStorage (trigverse_user)
+        function detectLoggedInUser() {
+            const isLoggedIn = localStorage.getItem('trigverse_logged_in');
+            const rawUser = localStorage.getItem('trigverse_user');
+
+            if (isLoggedIn === 'true' && rawUser) {
+                try {
+                    const user = JSON.parse(rawUser);
+                    const username = (user.username || '').trim();
+                    const fullName = (user.fullName || `${user.firstName || ''} ${user.lastName || ''}`).trim();
+                    
+                    // ใช้ username หรือ email เป็นคีย์หลักในการแยกเซฟแต่ละคน
+                    loggedInUser.accountId = username || user.email || 'user_default';
+                    loggedInUser.displayName = username || fullName || 'ผู้เล่น Trigverse';
+                } catch (e) {
+                    console.error('อ่านข้อมูลผู้ใช้ผิดพลาด:', e);
+                }
+            }
+        }
+
+        // สร้างคีย์เซฟเฉพาะตัวของผู้เล่นที่ล็อกอินอยู่
+        function getUserStorageKey() {
+            return `plook_phak_save_${loggedInUser.accountId}`;
+        }
+
+        let gameState = {
+            initialized: false,
+            playerName: 'ผู้เยี่ยมชม',
+            farmName: 'สวนผักอิ่มสุข',
+            avatar: '👨‍🍳',
+            coins: 100,
+            food: 5,
+            level: 1,
+            xp: 0,
+            selectedSeed: 'tomato',
+            seedsInventory: {
+                tomato: 4,
+                apple: 1,
+                banana: 0,
+                grape: 0,
+                mango: 0,
+                melon: 0
+            },
+            buffEndTime: 0,
+            weather: 'normal',
+            lastEventChange: Date.now(),
+            plots: Array.from({ length: 16 }, () => ({
+                cropId: null,
+                plantedAt: null,
+                progressMs: 0,
+                lastTickAt: null,
+                isThirsty: false,
+                hasDog: false,
+                dogArrivedAt: null,
+                hasPoop: false,
+                wrongOrder: false,
+                wrongOrderAt: null,
+                isDead: false
+            }))
+        };
+
+        let currentQuizContext = null;
+
+        /* =====================================================================
+           ส่วนที่ 2: ระบบบันทึกข้อมูลแยกตามบัญชีผู้เล่น (Save / Load & Sync)
+           ===================================================================== */
+        function saveGame() {
+            try {
+                gameState.playerName = loggedInUser.displayName;
+                localStorage.setItem(getUserStorageKey(), JSON.stringify(gameState));
+
+                // ซิงก์คะแนนและเลเวลกลับไปที่ข้อมูลหลัก trigverse_user เพื่อให้หน้า Home.html แสดงผลได้
+                const rawUser = localStorage.getItem('trigverse_user');
+                if (rawUser) {
+                    const user = JSON.parse(rawUser);
+                    user.gameScore = gameState.coins;
+                    user.gameLevel = gameState.level;
+                    user.farmName = gameState.farmName;
+                    localStorage.setItem('trigverse_user', JSON.stringify(user));
+                }
+            } catch (e) {
+                console.error('ไม่สามารถบันทึกข้อมูลได้:', e);
+            }
+        }
+
+        function loadGame() {
+            try {
+                const saved = localStorage.getItem(getUserStorageKey());
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    gameState = { ...gameState, ...parsed };
+                    gameState.playerName = loggedInUser.displayName;
+                    return true;
+                }
+            } catch (e) {
+                console.error('โหลดเซฟล้มเหลว:', e);
+            }
+            return false;
+        }
+
+        /* =====================================================================
+           ส่วนที่ 3: ระบบสร้างโปรไฟล์เริ่มต้น (Profile Setup)
+           ========================================= */
+        function randomizeAvatar() {
+            const current = document.getElementById('preview-avatar').textContent;
+            let next = current;
+            while (next === current) {
+                next = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+            }
+            document.getElementById('preview-avatar').textContent = next;
+        }
+
+        function startGame() {
+            const nameInput = document.getElementById('farm-name-input').value.trim();
+            gameState.playerName = loggedInUser.displayName;
+            gameState.farmName = nameInput || `ครัวของ ${loggedInUser.displayName}`;
+            gameState.avatar = document.getElementById('preview-avatar').textContent;
+            gameState.initialized = true;
+            gameState.lastEventChange = Date.now();
+            
+            saveGame();
+            enterGameScreen();
+        }
+
+        function enterGameScreen() {
+            document.getElementById('profile-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'flex';
+            renderSeedSelector();
+            renderFarmGrid();
+            updateHUD();
+            showAnnouncement(`🎉 ยินดีต้อนรับคุณ ${loggedInUser.displayName} สู่ "${gameState.farmName}"!`);
+        }
+
+        function goBackHome() {
+            saveGame();
+            window.location.href = 'Home.html';
+        }
+
+        /* =====================================================================
+           ส่วนที่ 4: ระบบสุ่มโจทย์คณิตศาสตร์
+           ===================================================================== */
+        function generateMathProblem(difficulty = 'easy') {
+            let question = '';
+            let answer = 0;
+
+            if (difficulty === 'easy') {
+                const type = Math.floor(Math.random() * 3);
+                if (type === 0) {
+                    const a = Math.floor(Math.random() * 25) + 5;
+                    const b = Math.floor(Math.random() * 25) + 5;
+                    answer = a + b;
+                    question = `${a} + ${b} = ?`;
+                } else if (type === 1) {
+                    const a = Math.floor(Math.random() * 30) + 20;
+                    const b = Math.floor(Math.random() * 19) + 1;
+                    answer = a - b;
+                    question = `${a} - ${b} = ?`;
+                } else {
+                    const a = Math.floor(Math.random() * 8) + 2;
+                    const b = Math.floor(Math.random() * 9) + 2;
+                    answer = a * b;
+                    question = `${a} × ${b} = ?`;
+                }
+            } else {
+                const type = Math.floor(Math.random() * 3);
+                if (type === 0) {
+                    const a = Math.floor(Math.random() * 12) + 6;
+                    const b = Math.floor(Math.random() * 9) + 4;
+                    const c = Math.floor(Math.random() * 20) + 5;
+                    answer = (a * b) + c;
+                    question = `(${a} × ${b}) + ${c} = ?`;
+                } else if (type === 1) {
+                    const b = Math.floor(Math.random() * 8) + 3;
+                    const ans = Math.floor(Math.random() * 12) + 4;
+                    const a = b * ans;
+                    answer = ans;
+                    question = `${a} ÷ ${b} = ?`;
+                } else {
+                    const a = Math.floor(Math.random() * 15) + 12;
+                    const b = Math.floor(Math.random() * 12) + 11;
+                    answer = a * b;
+                    question = `${a} × ${b} = ?`;
+                }
+            }
+
+            const choicesSet = new Set([answer]);
+            while (choicesSet.size < 4) {
+                const offset = (Math.floor(Math.random() * 11) - 5) || 3;
+                const fake = Math.max(0, answer + offset);
+                choicesSet.add(fake);
+            }
+
+            const choices = Array.from(choicesSet).sort(() => Math.random() - 0.5);
+            return { question, answer, choices };
+        }
+
+        function openMathQuiz({ title, desc, difficulty, onCorrect, onWrong }) {
+            const problem = generateMathProblem(difficulty);
+            currentQuizContext = { answer: problem.answer, onCorrect, onWrong };
+
+            document.getElementById('quiz-title').textContent = title;
+            document.getElementById('quiz-desc').textContent = desc;
+            const badge = document.getElementById('quiz-difficulty-badge');
+            badge.textContent = difficulty === 'easy' ? 'ระดับง่าย' : 'ระดับท้าทาย 🔥';
+            badge.style.background = difficulty === 'easy' ? '#43a047' : '#e53935';
+
+            document.getElementById('quiz-question').textContent = problem.question;
+
+            const choicesContainer = document.getElementById('quiz-choices');
+            choicesContainer.innerHTML = '';
+            problem.choices.forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.textContent = val;
+                btn.onclick = () => submitQuizAnswer(val);
+                choicesContainer.appendChild(btn);
+            });
+
+            document.getElementById('quiz-modal').classList.add('active');
+        }
+
+        function submitQuizAnswer(selectedValue) {
+            if (!currentQuizContext) return;
+            const isCorrect = Number(selectedValue) === Number(currentQuizContext.answer);
+            const { onCorrect, onWrong } = currentQuizContext;
+            currentQuizContext = null;
+            closeModal('quiz-modal');
+
+            if (isCorrect) {
+                onCorrect();
+            } else {
+                onWrong();
+            }
+            saveGame();
+            updateHUD();
+            renderFarmGrid();
+        }
+
+        /* =====================================================================
+           ส่วนที่ 5: การกระทำหลัก & อุปสรรค
+           ===================================================================== */
+        function triggerMainActionQuiz(actionType) {
+            if (actionType === 'eat') {
+                if (gameState.food <= 0) {
+                    showAnnouncement('❌ ไม่มีอาหารในคลัง! เก็บเกี่ยวผักหรือซื้อเพิ่มก่อนนะ');
+                    return;
+                }
+                openMathQuiz({
+                    title: '🍽️ พักเบรกกินอาหารในร้าน',
+                    desc: 'ตอบถูก: ได้อาหารเพิ่ม +3 และเร่งเวลาผักทุกแปลง +15 วินาที! | ตอบผิด: เสียอาหาร -20 (หรือหมดคลัง)',
+                    difficulty: 'easy',
+                    onCorrect: () => {
+                        gameState.food += 3;
+                        addXP(20);
+                        gameState.plots.forEach(p => {
+                            if (p.cropId && !p.isDead) p.progressMs += 15000;
+                        });
+                        showAnnouncement('😋 อร่อยมาก! ได้อาหาร +3 และผักโตไวขึ้น 15 วิ!');
+                    },
+                    onWrong: () => {
+                        const lost = Math.min(gameState.food, 20);
+                        gameState.food -= lost;
+                        showAnnouncement(`🤢 สำลักอาหาร! ตอบผิดเสียอาหารไป ${lost} จาน!`);
+                    }
+                });
+            } else if (actionType === 'buff') {
+                openMathQuiz({
+                    title: '⚡ เปิดใช้งานบัพปุ๋ยเทอร์โบ',
+                    desc: 'ตอบถูก: รับบัพโตไว 2 เท่า นาน 45 วินาที! | ตอบผิด: ลดเวลาบัพลง 10 วินาที',
+                    difficulty: 'easy',
+                    onCorrect: () => {
+                        const now = Date.now();
+                        const base = Math.max(now, gameState.buffEndTime);
+                        gameState.buffEndTime = base + 45000;
+                        addXP(15);
+                        showAnnouncement('⚡ เปิดบัพโตไว 2 เท่า สำเร็จ (+45 วินาที)!');
+                    },
+                    onWrong: () => {
+                        if (gameState.buffEndTime > Date.now()) {
+                            gameState.buffEndTime = Math.max(Date.now(), gameState.buffEndTime - 10000);
+                        }
+                        showAnnouncement('💥 ผสมปุ๋ยพลาด! บัพลดลง 10 วินาที');
+                    }
+                });
+            }
+        }
+
+        /* =====================================================================
+           ส่วนที่ 6: ระบบตารางฟาร์ม 4x4 และการคำนวณเวลา Real-time
+           ===================================================================== */
+        function renderSeedSelector() {
+            const container = document.getElementById('seed-selector');
+            container.innerHTML = '';
+
+            Object.values(CROPS_DATA).forEach(crop => {
+                const count = gameState.seedsInventory[crop.id] || 0;
+                const div = document.createElement('div');
+                div.className = `seed-item ${gameState.selectedSeed === crop.id ? 'active' : ''}`;
+                div.onclick = () => {
+                    gameState.selectedSeed = crop.id;
+                    renderSeedSelector();
+                    updateStatusText(`เลือกเมล็ด: ${crop.emoji} ${crop.name} (คงเหลือ ${count} เมล็ด)`);
+                };
+                div.innerHTML = `
+                    <div style="font-size: 1.5rem;">${crop.emoji}</div>
+                    <div style="font-size: 0.75rem; font-weight: 700;">${crop.name}</div>
+                    <div style="font-size: 0.7rem; color: #ffca28;">x${count}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function handlePlotClick(index) {
+            const plot = gameState.plots[index];
+
+            if (plot.hasDog) {
+                openMathQuiz({
+                    title: '🐕‍🦺 ไล่เจ้าตูบจอมซนออกจากแปลง!',
+                    desc: 'ตอบโจทย์คณิตศาสตร์ให้ถูกเพื่อไล่หมา ก่อนที่มันจะทำลายผักและขี้ใส่แปลง!',
+                    difficulty: 'hard',
+                    onCorrect: () => {
+                        plot.hasDog = false;
+                        plot.dogArrivedAt = null;
+                        gameState.coins += 15;
+                        addXP(25);
+                        showAnnouncement('🐕 ไล่หมาสำเร็จ! ได้คะแนนปกป้องฟาร์ม +15 🪙');
+                    },
+                    onWrong: () => {
+                        plot.hasDog = false;
+                        plot.hasPoop = true;
+                        showAnnouncement('💩 ตอบผิด! หมาขี้ทิ้งไว้ในแปลง (ราคาขายลดลง 30%)');
+                    }
+                });
+                return;
+            }
+
+            if (plot.wrongOrder) {
+                openMathQuiz({
+                    title: '🍽️ แก้ไขออเดอร์อาหารผิดโต๊ะ!',
+                    desc: 'ลูกค้าสั่งอาหารไม่ตรงโต๊ะ! รีบคำนวณบิลให้ถูกก่อนข้าวมันไก่จะบูดและพืชตาย!',
+                    difficulty: 'hard',
+                    onCorrect: () => {
+                        plot.wrongOrder = false;
+                        plot.wrongOrderAt = null;
+                        gameState.food += 2;
+                        gameState.coins += 20;
+                        addXP(30);
+                        showAnnouncement('👨‍🍳 เสิร์ฟถูกโต๊ะแล้ว! ได้ทิป +20 🪙 และอาหาร +2');
+                    },
+                    onWrong: () => {
+                        plot.wrongOrder = false;
+                        plot.isDead = true;
+                        showAnnouncement('🍗💀 ตอบผิด! ข้าวมันไก่บูดและพืชในแปลงตายหมด!');
+                    }
+                });
+                return;
+            }
+
+            if (plot.isDead) {
+                resetPlot(index);
+                showAnnouncement('🧹 เคลียร์ซากพืชตายเรียบร้อย พร้อมปลูกใหม่!');
+                renderFarmGrid();
+                saveGame();
+                return;
+            }
+
+            if (plot.hasPoop && !plot.cropId) {
+                plot.hasPoop = false;
+                showAnnouncement('💩 เก็บกวาดขี้หมาเรียบร้อยแล้ว!');
+                renderFarmGrid();
+                saveGame();
+                return;
+            }
+
+            if (!plot.cropId) {
+                const seedId = gameState.selectedSeed;
+                if ((gameState.seedsInventory[seedId] || 0) <= 0) {
+                    showAnnouncement(`❌ เมล็ด ${CROPS_DATA[seedId].name} หมด! กดซื้อที่ร้านค้าได้เลย`);
+                    return;
+                }
+
+                gameState.seedsInventory[seedId]--;
+                plot.cropId = seedId;
+                plot.plantedAt = Date.now();
+                plot.lastTickAt = Date.now();
+                plot.progressMs = 0;
+                plot.isThirsty = false;
+                plot.hasPoop = false;
+                plot.isDead = false;
+
+                renderSeedSelector();
+                renderFarmGrid();
+                saveGame();
+                return;
+            }
+
+            const cropInfo = CROPS_DATA[plot.cropId];
+            if (plot.progressMs >= cropInfo.growTimeMs) {
+                let earnCoins = cropInfo.sellPrice + (gameState.level * 3);
+                if (plot.hasPoop) earnCoins = Math.floor(earnCoins * 0.7);
+
+                gameState.coins += earnCoins;
+                gameState.food += 1;
+                addXP(cropInfo.xp);
+
+                showAnnouncement(`🧺 เก็บเกี่ยว ${cropInfo.emoji} ${cropInfo.name}! ได้รับ +${earnCoins} 🪙 และอาหาร +1`);
+                resetPlot(index);
+                renderFarmGrid();
+                updateHUD();
+                saveGame();
+            } else if (plot.isThirsty) {
+                plot.isThirsty = false;
+                plot.progressMs += 5000;
+                showAnnouncement('💧 รดน้ำเรียบร้อย! พืชสดชื่นขึ้น (+5 วิ)');
+                renderFarmGrid();
+                saveGame();
+            } else {
+                const remainSec = Math.ceil((cropInfo.growTimeMs - plot.progressMs) / 1000);
+                updateStatusText(`${cropInfo.emoji} ${cropInfo.name} กำลังเติบโต... เหลืออีก ${remainSec} วินาที`);
+            }
+        }
+
+        function resetPlot(index) {
+            gameState.plots[index] = {
+                cropId: null,
+                plantedAt: null,
+                progressMs: 0,
+                lastTickAt: null,
+                isThirsty: false,
+                hasDog: false,
+                dogArrivedAt: null,
+                hasPoop: false,
+                wrongOrder: false,
+                wrongOrderAt: null,
+                isDead: false
+            };
+        }
+
+        function processRealTimeTick() {
+            const now = Date.now();
+
+            const elapsedEvent = now - gameState.lastEventChange;
+            const remainEventSec = Math.max(0, Math.ceil((60000 - elapsedEvent) / 1000));
+            document.getElementById('event-countdown').textContent = remainEventSec;
+
+            if (elapsedEvent >= 60000) {
+                triggerRandomWeatherEvent();
+                gameState.lastEventChange = now;
+            }
+
+            const hasSpeedBuff = gameState.buffEndTime > now;
+            let speedMultiplier = 1;
+            if (hasSpeedBuff) speedMultiplier *= 2;
+            if (gameState.weather === 'rain') speedMultiplier *= 2;
+
+            const buffRemain = hasSpeedBuff ? Math.ceil((gameState.buffEndTime - now) / 1000) : 0;
+            document.getElementById('hud-buff').textContent = buffRemain;
+
+            gameState.plots.forEach((plot) => {
+                if (!plot.cropId || plot.isDead) return;
+
+                const deltaMs = plot.lastTickAt ? (now - plot.lastTickAt) : 1000;
+                plot.lastTickAt = now;
+
+                const cropInfo = CROPS_DATA[plot.cropId];
+                const isMature = plot.progressMs >= cropInfo.growTimeMs;
+
+                if (gameState.weather === 'rain') {
+                    plot.isThirsty = false;
+                }
+
+                const thirstPenalty = plot.isThirsty ? 0.5 : 1;
+                if (!isMature) {
+                    plot.progressMs = Math.min(cropInfo.growTimeMs, plot.progressMs + (deltaMs * speedMultiplier * thirstPenalty));
+                }
+
+                if (!isMature && !plot.isThirsty && gameState.weather !== 'rain') {
+                    const thirstChance = gameState.weather === 'sun' ? 0.035 : 0.015;
+                    if (Math.random() < thirstChance) {
+                        plot.isThirsty = true;
+                    }
+                }
+
+                if (!plot.hasDog && !plot.wrongOrder && Math.random() < 0.004) {
+                    plot.hasDog = true;
+                    plot.dogArrivedAt = now;
+                    showAnnouncement('🚨 คำเตือน! มีหมาบุกเข้าแปลงผัก รีบคลิกไล่ด่วน!');
+                }
+
+                if (!plot.hasDog && !plot.wrongOrder && Math.random() < 0.003) {
+                    plot.wrongOrder = true;
+                    plot.wrongOrderAt = now;
+                    showAnnouncement('⚠️ ออเดอร์ผิดโต๊ะ! รีบคลิกแก้โจทย์ก่อนข้าวมันไก่บูด!');
+                }
+
+                if (plot.hasDog && (now - plot.dogArrivedAt > 18000)) {
+                    plot.hasDog = false;
+                    plot.hasPoop = true;
+                    plot.progressMs = Math.max(0, plot.progressMs - 20000);
+                    showAnnouncement('💩 หมาขี้ใส่แปลงและหนีไปแล้ว! พืชชะงักการเติบโต');
+                }
+
+                if (plot.wrongOrder && (now - plot.wrongOrderAt > 18000)) {
+                    plot.wrongOrder = false;
+                    plot.isDead = true;
+                    showAnnouncement('🍗💀 ละทิ้งออเดอร์นานเกินไป! ข้าวมันไก่บูดและพืชตาย!');
+                }
+            });
+
+            renderFarmGrid();
+            saveGame();
+        }
+
+        function triggerRandomWeatherEvent() {
+            const events = ['normal', 'rain', 'sun'];
+            const nextWeather = events[Math.floor(Math.random() * events.length)];
+            gameState.weather = nextWeather;
+
+            const badge = document.getElementById('weather-badge');
+            const sunOverlay = document.getElementById('sun-overlay');
+
+            if (nextWeather === 'rain') {
+                badge.className = 'weather-tag weather-rain';
+                badge.textContent = '🌧️ ฝนตกชุ่มฉ่ำ (โตไว 2x)';
+                sunOverlay.style.display = 'none';
+                showAnnouncement('🌧️ เหตุการณ์ดี: ฝนตก! พืชโตไว 2 เท่าและไม่ต้องรดน้ำ!');
+            } else if (nextWeather === 'sun') {
+                badge.className = 'weather-tag weather-sun';
+                badge.textContent = '☀️ แดดจัดรุนแรง (หิวน้ำไว 2x)';
+                sunOverlay.style.display = 'block';
+                showAnnouncement('☀️ คำเตือน: แดดจัด! พืชกระหายน้ำไวขึ้น 2 เท่า รีบดูแลด้วย!');
+            } else {
+                badge.className = 'weather-tag weather-normal';
+                badge.textContent = '⛅ อากาศปกติ (1x)';
+                sunOverlay.style.display = 'none';
+                showAnnouncement('⛅ สภาพอากาศกลับสู่สภาวะปกติ');
+            }
+        }
+
+        /* =====================================================================
+           ส่วนที่ 7: การวาดตารางและอัปเดต HUD (แสดงชื่อผู้เล่นที่ล็อกอิน)
+           ===================================================================== */
+        function renderFarmGrid() {
+            const grid = document.getElementById('farm-grid');
+            grid.innerHTML = '';
+
+            gameState.plots.forEach((plot, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'plot-cell';
+                if (plot.isThirsty) cell.classList.add('thirsty');
+                if (plot.hasDog) cell.classList.add('has-dog');
+                if (plot.wrongOrder) cell.classList.add('has-wrong-order');
+
+                cell.onclick = () => handlePlotClick(index);
+
+                if (plot.isDead) {
+                    cell.innerHTML = `
+                        <div class="crop-emoji">🥀🍗</div>
+                        <div class="plot-timer" style="background:#b71c1c;">ตาย/บูด (คลิกเก็บ)</div>
+                    `;
+                } else if (!plot.cropId) {
+                    cell.innerHTML = `
+                        <div style="font-size: 1.4rem; opacity: 0.45;">🟫</div>
+                        ${plot.hasPoop ? '<div class="poop-overlay">💩</div>' : ''}
+                    `;
+                } else {
+                    const crop = CROPS_DATA[plot.cropId];
+                    const ratio = Math.min(1, plot.progressMs / crop.growTimeMs);
+                    const isReady = ratio >= 1;
+
+                    let displayEmoji = '🌱';
+                    if (isReady) displayEmoji = crop.emoji;
+                    else if (ratio >= 0.5) displayEmoji = '🌿';
+
+                    const remainSec = Math.max(0, Math.ceil((crop.growTimeMs - plot.progressMs) / 1000));
+                    const timerText = isReady ? '✨ เก็บได้!' : (plot.isThirsty ? `💧 รดน้ำ (${remainSec}วิ)` : `⏳ ${remainSec}วิ`);
+
+                    cell.innerHTML = `
+                        <div class="crop-emoji ${isReady ? 'crop-ready' : ''}">${displayEmoji}</div>
+                        <div class="plot-timer">${timerText}</div>
+                        ${plot.hasDog ? '<div class="dog-overlay">🐕</div>' : ''}
+                        ${plot.hasPoop ? '<div class="poop-overlay">💩</div>' : ''}
+                        ${plot.wrongOrder ? '<div class="obstacle-badge">🍽️ ส่งผิดโต๊ะ!<br>คลิกแก้โจทย์</div>' : ''}
+                    `;
+                }
+
+                grid.appendChild(cell);
+            });
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-avatar').textContent = gameState.avatar;
+            document.getElementById('hud-player-username').textContent = loggedInUser.displayName;
+            document.getElementById('hud-name').textContent = gameState.farmName;
+            document.getElementById('hud-level').textContent = gameState.level;
+            document.getElementById('hud-xp').textContent = gameState.xp;
+            document.getElementById('hud-coins').textContent = gameState.coins;
+            document.getElementById('hud-food').textContent = gameState.food;
+        }
+
+        function addXP(amount) {
+            gameState.xp += amount;
+            const needed = gameState.level * 100;
+            if (gameState.xp >= needed) {
+                gameState.xp -= needed;
+                gameState.level++;
+                gameState.coins += 50;
+                showAnnouncement(`🎊 เลเวลอัปเป็น Lv.${gameState.level}! รับโบนัส +50 🪙`);
+            }
+            updateHUD();
+        }
+
+        function updateStatusText(msg) {
+            document.getElementById('current-status-text').textContent = msg;
+        }
+
+        let announcementTimeout = null;
+        function showAnnouncement(text) {
+            const box = document.getElementById('center-announcement');
+            box.textContent = text;
+            box.classList.add('show');
+            updateStatusText(text);
+
+            clearTimeout(announcementTimeout);
+            announcementTimeout = setTimeout(() => {
+                box.classList.remove('show');
+            }, 3200);
+        }
+
+        /* =====================================================================
+           ส่วนที่ 8: ระบบร้านค้า
+           ===================================================================== */
+        function openShopModal() {
+            document.getElementById('shop-coins').textContent = gameState.coins;
+            const container = document.getElementById('shop-items-container');
+            container.innerHTML = '';
+
+            const gambleCard = document.createElement('div');
+            gambleCard.className = 'shop-card';
+            gambleCard.style.borderColor = '#ff8f00';
+            gambleCard.style.background = '#fff8e1';
+            gambleCard.innerHTML = `
+                <div>
+                    <div style="font-weight: 700; font-size: 1.05rem;">🎰 กล่องสุ่มเสี่ยงโชค (โอกาสชนะ 30%)</div>
+                    <div style="font-size: 0.82rem; color: #5d4037;">ลงเดิมพัน 40 🪙 หากชนะรับรางวัลใหญ่ 150 🪙!</div>
+                </div>
+                <button class="btn" onclick="playGamble()">🎲 เสี่ยงโชค (40 🪙)</button>
+            `;
+            container.appendChild(gambleCard);
+
+            const buffCard = document.createElement('div');
+            buffCard.className = 'shop-card';
+            buffCard.innerHTML = `
+                <div>
+                    <div style="font-weight: 700;">⚡ น้ำยาเร่งโตทันใจ (+60 วินาที)</div>
+                    <div style="font-size: 0.82rem; color: #5d4037;">พืชทุกแปลงเติบโตไวขึ้น 2 เท่าทันที</div>
+                </div>
+                <button class="btn btn-green" onclick="buySpeedBuff()">ซื้อ (35 🪙)</button>
+            `;
+            container.appendChild(buffCard);
+
+            const foodCard = document.createElement('div');
+            foodCard.className = 'shop-card';
+            foodCard.innerHTML = `
+                <div>
+                    <div style="font-weight: 700;">🍱 ชุดข้าวมันไก่ร้านดัง (+5 จาน)</div>
+                    <div style="font-size: 0.82rem; color: #5d4037;">เพิ่มจำนวนอาหารไว้กดตอบโจทย์รับโบนัส</div>
+                </div>
+                <button class="btn btn-green" onclick="buyFoodPack()">ซื้อ (25 🪙)</button>
+            `;
+            container.appendChild(foodCard);
+
+            Object.values(CROPS_DATA).forEach(crop => {
+                const item = document.createElement('div');
+                item.className = 'shop-card';
+                item.innerHTML = `
+                    <div>
+                        <div style="font-weight: 700;">${crop.emoji} เมล็ด${crop.name} (ขายได้ ${crop.sellPrice}+ 🪙)</div>
+                        <div style="font-size: 0.82rem; color: #5d4037;">ในกระเป๋า: ${gameState.seedsInventory[crop.id] || 0} เมล็ด</div>
+                    </div>
+                    <button class="btn btn-brown" onclick="buySeed('${crop.id}')">ซื้อ (${crop.seedCost} 🪙)</button>
+                `;
+                container.appendChild(item);
+            });
+
+            document.getElementById('shop-modal').classList.add('active');
+        }
+
+        function playGamble() {
+            const cost = 40;
+            if (gameState.coins < cost) {
+                showAnnouncement('❌ คะแนนไม่พอสำหรับเสี่ยงโชค (ต้องการ 40 🪙)');
+                return;
+            }
+            gameState.coins -= cost;
+
+            if (Math.random() < 0.30) {
+                const prize = 150;
+                gameState.coins += prize;
+                addXP(30);
+                showAnnouncement(`🎉 แจ็คพอตแตก! คุณชนะเดิมพันได้รับ +${prize} 🪙!`);
+            } else {
+                showAnnouncement('😭 เสียใจด้วย! รอบนี้พลาดรางวัล ลองใหม่อีกครั้งนะ');
+            }
+            updateHUD();
+            openShopModal();
+            saveGame();
+        }
+
+        function buySpeedBuff() {
+            const cost = 35;
+            if (gameState.coins < cost) {
+                showAnnouncement('❌ คะแนนไม่พอซื้อบัพ!');
+                return;
+            }
+            gameState.coins -= cost;
+            const now = Date.now();
+            gameState.buffEndTime = Math.max(now, gameState.buffEndTime) + 60000;
+            showAnnouncement('⚡ ซื้อน้ำยาเร่งโตสำเร็จ! (+60 วินาที)');
+            updateHUD();
+            openShopModal();
+            saveGame();
+        }
+
+        function buyFoodPack() {
+            const cost = 25;
+            if (gameState.coins < cost) {
+                showAnnouncement('❌ คะแนนไม่พอซื้ออาหาร!');
+                return;
+            }
+            gameState.coins -= cost;
+            gameState.food += 5;
+            showAnnouncement('🍱 ซื้อชุดอาหารเพิ่ม +5 จาน!');
+            updateHUD();
+            openShopModal();
+            saveGame();
+        }
+
+        function buySeed(seedId) {
+            const crop = CROPS_DATA[seedId];
+            if (gameState.coins < crop.seedCost) {
+                showAnnouncement(`❌ คะแนนไม่พอซื้อเมล็ด${crop.name}!`);
+                return;
+            }
+            gameState.coins -= crop.seedCost;
+            gameState.seedsInventory[seedId] = (gameState.seedsInventory[seedId] || 0) + 1;
+            gameState.selectedSeed = seedId;
+
+            renderSeedSelector();
+            updateHUD();
+            openShopModal();
+            saveGame();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function confirmResetModal() {
+            document.getElementById('reset-modal').classList.add('active');
+        }
+
+        function hardResetGame() {
+            localStorage.removeItem(getUserStorageKey());
+            location.reload();
+        }
+
+        /* =====================================================================
+           ส่วนที่ 9: เริ่มต้นการทำงานและ Game Loop
+           ===================================================================== */
+        window.onload = function () {
+            // 1. ตรวจสอบข้อมูลผู้เล่นที่ล็อกอินมาจาก Home.html
+            detectLoggedInUser();
+
+            // แสดงชื่อผู้เล่นที่ล็อกอินบนหน้าเริ่มเกม
+            document.getElementById('login-status-badge').textContent = `👤 ผู้เล่นที่ล็อกอิน: ${loggedInUser.displayName}`;
+            document.getElementById('farm-name-input').value = `ครัวของ ${loggedInUser.displayName}`;
+
+            // 2. โหลดข้อมูลเซฟของบัญชีผู้เล่นคนนี้
+            const hasSave = loadGame();
+            if (hasSave && gameState.initialized) {
+                const now = Date.now();
+                gameState.plots.forEach(p => { if (p.cropId) p.lastTickAt = now; });
+                enterGameScreen();
+            }
+
+            // 3. Game Loop อัปเดตทุก 1 วินาที
+            setInterval(() => {
+                if (gameState.initialized) {
+                    processRealTimeTick();
+                }
+            }, 1000);
+        };
+
+        function exitGameToHome() {
+    // บันทึกคะแนน เหรียญ เลเวล และสถานะฟาร์มล่าสุดลง localStorage ก่อนออก
+    saveGame();
+
+    // หากเปิดแท็บใหม่มาจากหน้า Home.html ให้ปิดแท็บหรือเด้งกลับไปหน้า Home.html
+    if (window.opener && !window.opener.closed) {
+        window.opener.location.href = 'Home.html';
+        window.close();
+    } else {
+        window.location.href = 'Home.html';
+    }
+}
+    </script>
+</body>
+</html>

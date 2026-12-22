@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ลืมรหัสผ่าน</title>
+    <style>
+        .card-box {
+    background-color: #fffdf0;
+    border: 3px solid #773414;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 480px;
+    padding: 36px 32px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+         {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html, body { height: 100%; }
+        body {
+            margin: 0;
+            background-image: url('Untitled design 3.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Prompt', 'Kanit', sans-serif;
+            padding: 24px;
+            color: #333;
+        }
+        .header {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+        }
+    
+        .form-container {
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+        .form-container h2 {
+            font-weight: 400;
+            margin-bottom: 25px;
+            font-size: 20px;
+        }
+        .email-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #a3a3a3;
+            border-radius: 30px;
+            font-size: 16px;
+            box-sizing: border-box;
+            margin-bottom: 30px;
+            outline: none;
+            background-color: #ffffff;
+        }
+        .email-input::placeholder {
+            color: #333;
+        }
+        .submit-btn {
+            padding: 10px 45px;
+            border: 1px solid #a3a3a3;
+            border-radius: 25px;
+            background-color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 35px;
+            transition: background-color 0.2s;
+        }
+        .submit1-btn {
+            padding: 10px 45px;
+            border: 1px solid #a3a3a3;
+            border-radius: 25px;
+            background-color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 35px;
+            transition: background-color 0.2s;
+        }
+        .submit-btn:hover {
+            background-color: #773414;
+            color: #ffffff;
+            border-color: #773414;
+        }
+        .footer-text {
+            font-size: 15px;
+            margin-bottom: 10px;
+            color: #111;
+        }
+        .help-link {
+            color: #2b6cb0;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .help-link:hover {
+            text-decoration: underline;
+        }
+        .key-icon {
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 12px;
+            color: #1c1c1c;
+        }
+        .resend-wrap {
+            text-align: right;
+            margin-top: -20px;
+            margin-bottom: 22px;
+            padding-right: 12px;
+        }
+        .resend-btn {
+            background: none;
+            border: none;
+            font-size: 13px;
+            color: #111;
+            text-decoration: underline;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .resend-btn:hover {
+            color: #2b6cb0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-box">
+        <!-- ไอคอนลูกกุญแจคู่ -->
+        <div class="key-icon">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="32" cy="14" r="7"/>
+                <circle cx="26" cy="25" r="7"/>
+                <path d="M26 32v18l-3 3v-4h-3v-4h3v-4h-3v-9"/>
+                <circle cx="36" cy="27" r="7"/>
+                <path d="M39 33l10 14-2 4-4-2-1-3-3-1-1-3-3-2"/>
+            </svg>
+        </div>
+
+        <!-- ส่วนที่ 1: หน้ากรอกอีเมล -->
+        <div class="form-container" id="emailStep">
+            <h2>ลืมรหัสผ่าน</h2>
+            
+            <form onsubmit="handleSendEmail(event)">
+                <input type="email" id="emailInput" class="email-input" placeholder="ป้อนอีเมลของคุณ" required>
+                <button type="submit" class="submit-btn">ยืนยัน</button>
+            </form>
+
+            <div class="footer-text">จำอีเมลไม่ได้/ไม่มีอีเมลนั้นแล้ว?</div>
+            <a href="ศูนย์ช่วยเหลือ.html" class="help-link">ศูนย์ช่วยเหลือ</a>
+        </div>
+
+        <!-- ส่วนที่ 2: หน้ากรอกรหัสยืนยัน 6 หลัก -->
+        <div class="form-container" id="otpStep" style="display: none;">
+            <h2 style="line-height: 1.4;">เราได้ส่งรหัสยืนยันไปยัง<br>อีเมลของคุณแล้ว</h2>
+            
+            <form onsubmit="handleVerifyOTP(event)">
+                <input type="text" id="otpInput" class="email-input" maxlength="6" placeholder="ป้อนรหัสที่เราส่งไปในอีเมลของคุณ" inputmode="numeric" required>
+                
+                <div class="resend-wrap">
+                    <button type="button" class="resend-btn" onclick="sendOTPCode()">ส่งรหัสอีกครั้ง</button>
+                </div>
+
+                <button type="submit" class="submit-btn">ยืนยัน</button>
+            </form>
+        </div>
+
+        <!-- ลิงก์กลับหน้าเข้าสู่ระบบ -->
+        <div class="header">
+            <a href="Trigverse login.html" class="submit1-btn">กลับไปหน้าเข้าสู่ระบบ</a>
+        </div>
+    </div>
+
+    <script>
+        let generatedOTP = "";
+        let userEmail = "";
+
+        // ฟังก์ชันสุ่มรหัส 6 หลักและแจ้งเตือนจำลอง
+        function sendOTPCode() {
+            generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            alert(`[จำลองข้อความเข้าอีเมล: ${userEmail}]\nรหัสยืนยัน 6 หลักของคุณคือ: ${generatedOTP}`);
+        }
+
+        // เมื่อกดปุ่ม "ยืนยัน" ในหน้ากรอกอีเมล
+        function handleSendEmail(event) {
+            event.preventDefault();
+            userEmail = document.getElementById('emailInput').value.trim();
+
+            if (!userEmail) return;
+
+            // ดึงข้อมูลบัญชีที่เคยสร้างไว้มาตรวจสอบอีเมล
+            const savedData = localStorage.getItem('trigverse_user');
+            if (!savedData) {
+                alert("ยังไม่มีบัญชีในระบบ กรุณาสร้างบัญชีใหม่");
+                return;
+            }
+
+            const savedUser = JSON.parse(savedData);
+            if (savedUser.email !== userEmail) {
+                alert("ไม่พบอีเมลนี้ในระบบ กรุณากรอกอีเมลที่ใช้สมัครสมาชิก");
+                return;
+            }
+
+            // สลับไปหน้ากรอกรหัส 6 หลัก
+            document.getElementById('emailStep').style.display = 'none';
+            document.getElementById('otpStep').style.display = 'block';
+
+            sendOTPCode();
+        }
+
+        // เมื่อกดปุ่ม "ยืนยัน" ในหน้ากรอกรหัส 6 หลัก
+        function handleVerifyOTP(event) {
+            event.preventDefault();
+            const enteredOTP = document.getElementById('otpInput').value.trim();
+
+            if (enteredOTP === generatedOTP) {
+                alert("ยืนยันรหัสถูกต้อง!");
+                
+                const newPass = prompt("กรุณาตั้งรหัสผ่านใหม่ของคุณ:");
+                if (newPass && newPass.trim() !== "") {
+                    // อัปเดตเฉพาะรหัสผ่านใหม่ โดยคงข้อมูลชื่อ-นามสกุลและชื่อผู้ใช้เดิมไว้
+                    const savedUser = JSON.parse(localStorage.getItem('trigverse_user') || '{}');
+                    savedUser.password = newPass.trim();
+                    localStorage.setItem('trigverse_user', JSON.stringify(savedUser));
+                    
+                    alert("เปลี่ยนรหัสผ่านสำเร็จ! กำลังกลับไปหน้าเข้าสู่ระบบ");
+                    window.location.href = "Trigverse login.html";
+                }
+            } else {
+                alert("รหัสยืนยันไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง");
+            }
+        }
+    </script>
+
+</body>
+</html>
